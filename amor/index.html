@@ -74,6 +74,7 @@
         <div class="tabs" role="tablist">
           <button class="tab on" data-mode="swipe" role="tab">💘 Desliza</button>
           <button class="tab" data-mode="list" role="tab">📋 Lista</button>
+          <button class="tab" data-mode="spin" role="tab">🎲 Azar</button>
         </div>
       </div>
       <div class="chips" id="catChips"></div>
@@ -94,6 +95,17 @@
       <div class="listv" id="listView" hidden>
         <input class="search" id="search" type="search" placeholder="Busca por nombre, comida o calle…" autocomplete="off" />
         <div class="places" id="places"></div>
+      </div>
+
+      <!-- modo al azar -->
+      <div class="spin" id="spinView" hidden>
+        <div class="slot" id="slot">
+          <span class="slot-em" id="slotEm">🎲</span>
+          <b id="slotName">¿A dónde vamos?</b>
+          <small id="slotInfo">Deja que el destino elija por nosotros</small>
+        </div>
+        <button class="btn primary wide" id="spinBtn">🎲 Girar la ruleta</button>
+        <p class="deck-help" id="spinHelp"></p>
       </div>
 
       <div class="faves" id="faves" hidden>
@@ -191,7 +203,7 @@
 
 <div class="match" id="match" hidden>
   <div class="match-card">
-    <p class="kicker">¡Match!</p>
+    <p class="kicker" id="matchKicker">¡Match!</p>
     <div class="match-em" id="matchEm">🍣</div>
     <h3 id="matchName">—</h3>
     <p id="matchInfo"></p>
