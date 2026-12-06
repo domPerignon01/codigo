@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Una pregunta para Renata</title>
+<meta name="description" content="Tengo un plan. Solo falta que digas que sí." />
+<meta property="og:title" content="Una pregunta para ti 💌" />
+<meta property="og:description" content="Tengo un plan. Solo falta que digas que sí." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+
+<main class="stage">
+  <section class="card" id="card">
+    <div class="accent"></div>
+    <div class="tear" id="tear"></div>
+    <div class="dots" id="dots"><span></span><span></span><span></span><span></span></div>
+
+    <!-- PASO 1: la pregunta -->
+    <div class="screen active" id="s-ask">
+      <p class="eyebrow">Una pequeña pregunta</p>
+      <h1>¿Quieres salir conmigo, <span class="name">Renata</span>?</h1>
+      <p class="sub" id="askSub">Tengo un plan. Solo falta que digas que sí.</p>
+      <div class="actions">
+        <button class="btn primary" id="yesBtn">Sí, salgamos</button>
+        <button class="btn ghost" id="noBtn">No</button>
+      </div>
+      <a class="btn primary call" id="callBtn" href="#">📞 Ok, dímelo a la cara</a>
+    </div>
+
+    <!-- PASO 2a: ciudad -->
+    <div class="screen" id="s-city">
+      <p class="eyebrow">Paso 2 de 4</p>
+      <h2>¿Dónde nos vemos?</h2>
+      <p class="sub" style="margin-bottom:0">Tú eliges la ciudad, yo me encargo del resto.</p>
+      <div class="cities" id="cities"></div>
+    </div>
+
+    <!-- PASO 2b: comida -->
+    <div class="screen" id="s-food">
+      <p class="eyebrow">Paso 2 de 4</p>
+      <h2>¿Qué se te antoja?</h2>
+      <p class="sub" style="margin-bottom:0" id="foodSub">Tú eliges, yo me encargo del resto.</p>
+      <div class="foods" id="foods"></div>
+      <button class="back" data-back="s-city">← cambiar ciudad</button>
+    </div>
+
+    <!-- PASO 2c: lugar -->
+    <div class="screen" id="s-place">
+      <p class="eyebrow">Paso 2 de 4</p>
+      <div class="chip"><span class="em" id="chipEm">🍔</span><div><b id="chipName">Hamburguesas</b><small id="chipSub">Elige uno o busca tu favorito</small></div></div>
+      <input class="search" id="search" type="text" placeholder="¿Tienes un lugar en mente? Búscalo..." autocomplete="off" />
+      <p class="label">Sugerencias</p>
+      <div class="places" id="places"></div>
+      <div class="cta"><button class="btn primary" id="placeNext" disabled>Continuar →</button></div>
+      <button class="back" data-back="s-food">← volver</button>
+    </div>
+
+    <!-- PASO 3: fecha y hora -->
+    <div class="screen" id="s-date">
+      <p class="eyebrow">Paso 3 de 4</p>
+      <h2>¿Cuándo?</h2>
+      <p class="sub" style="margin-bottom:0">Elige el día y la hora que quieras.</p>
+      <div class="cal">
+        <div class="cal-head">
+          <button class="cal-nav" id="calPrev" aria-label="Mes anterior">‹</button>
+          <b id="calTitle"></b>
+          <button class="cal-nav" id="calNext" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="hour">
+        <p class="label">Hora</p>
+        <div class="clock">
+          <select id="hh" aria-label="Hora"></select><span>:</span><select id="mm" aria-label="Minutos"></select>
+        </div>
+        <div class="presets">
+          <button class="preset" data-t="13:30">Almuerzo · 13:30</button>
+          <button class="preset" data-t="17:30">Once · 17:30</button>
+          <button class="preset" data-t="20:30">Cena · 20:30</button>
+        </div>
+      </div>
+      <p class="hint" id="dateHint">Elige un día</p>
+      <div class="cta"><button class="btn primary" id="dateNext" disabled>Continuar →</button></div>
+      <button class="back" data-back="s-place">← volver</button>
+    </div>
+
+    <!-- PASO 4: confirmar -->
+    <div class="screen" id="s-confirm">
+      <p class="eyebrow">Paso 4 de 4</p>
+      <h2>Último paso</h2>
+      <p class="sub" style="margin-bottom:0">Revisa que todo esté bien y confírmame.</p>
+      <div class="summary" id="summary"></div>
+      <div class="field">
+        <label for="msg">¿Algo que quieras decirme? (opcional)</label>
+        <textarea id="msg" placeholder="Ej: paso por ti 😌"></textarea>
+      </div>
+      <div class="cta"><button class="btn primary" id="confirmBtn">Confirmar 💘</button></div>
+      <button class="back" data-back="s-date">← volver</button>
+    </div>
+
+    <!-- FINAL -->
+    <div class="screen" id="s-done">
+      <div class="big-heart">💘</div>
+      <h2>¡Es una cita!</h2>
+      <p class="sub" style="margin-bottom:0">Te espero, <span class="name">Renata</span>.</p>
+      <div class="summary" id="summaryDone"></div>
+      <div class="stack">
+        <a class="btn primary" id="waBtn" href="#" target="_blank" rel="noopener">💬 Mandarme la confirmación</a>
+        <a class="btn ghost" id="gcalBtn" href="#" target="_blank" rel="noopener">📅 Guardar en mi calendario</a>
+        <a class="btn ghost" id="mapBtn" href="#" target="_blank" rel="noopener">📍 Ver el lugar en el mapa</a>
+      </div>
+      <p class="sign" id="sign"></p>
+      <button class="back" data-back="s-confirm">← cambiar algo</button>
+    </div>
+  </section>
+</main>
+
+<div class="cat">
+  <button id="catBtn" aria-label="Gato">😼</button>
+  <div class="bubble" id="bubble"></div>
+</div>
+<div class="confetti" id="confetti"></div>
+
+<script src="js/configuracion.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
