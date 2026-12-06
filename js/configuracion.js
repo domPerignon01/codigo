@@ -7,7 +7,7 @@
 const CONFIG = {
   nombre:   "Renata",        // se reemplaza si el link trae ?para=Nombre
   tuNombre: "",              // tu nombre para la firma final (opcional). Ej: "Matías"
-  telefono: "56912345678",   // TU número con código de país, sin + ni espacios (WhatsApp y llamada)
+  telefono: "56930839141",   // TU número con código de país, sin + ni espacios (WhatsApp y llamada)
 };
 
 /* ==================================================================
