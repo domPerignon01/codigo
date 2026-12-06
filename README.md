@@ -64,7 +64,7 @@ https://TU-USUARIO.github.io/codigo/amor/?para=Renata
 ```
 
 - Empieza con una carta que ella abre, y la pregunta va cambiando entre sus apodos.
-- Para elegir el lugar puede **deslizar** tarjetas (derecha = me tinca, izquierda = paso) o ver la **lista** con filtros y búsqueda. Los que le tincan quedan guardados.
+- Para elegir el lugar puede **deslizar** tarjetas (derecha = me tinca, izquierda = paso), ver la **lista** con filtros y búsqueda, o girar la **ruleta al azar** para que el destino elija. Los que le tincan quedan guardados.
 - Elige el día en una tira de fechas y el momento (almuerzo, once, cena o bajón).
 - Agrega detalles: extras (que la pases a buscar, heladito, paseo, peli, fotos, sorpresa), cómo van vestidos y cuánta hambre lleva.
 - Al final recibe un **pase para 2** con todo el plan y te lo manda por WhatsApp.

@@ -163,7 +163,7 @@ a{color:inherit}
 .city-pill{font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line)}
 .city-pill::after{content:" ▾";color:var(--muted);font-size:11px}
 .tabs{display:flex;background:rgba(58,29,51,.06);border-radius:999px;padding:3px}
-.tab{padding:7px 14px;border-radius:999px;font-weight:700;font-size:13.5px;color:var(--muted);transition:all .2s}
+.tab{padding:7px 12px;border-radius:999px;font-weight:700;font-size:13.5px;color:var(--muted);transition:all .2s}
 .tab.on{background:#fff;color:var(--plum);box-shadow:0 3px 10px -4px rgba(120,30,70,.35)}
 .chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 -2px}
 .chips::-webkit-scrollbar{display:none}
@@ -205,6 +205,24 @@ a{color:inherit}
 .round.yes{color:#fff;background:linear-gradient(135deg,#ff6f96,var(--rose-d));width:66px;height:66px;font-size:28px}
 .round.info{width:44px;height:44px;font-size:18px;color:var(--muted)}
 .deck-help{text-align:center;font-size:12.5px;color:var(--muted);margin-top:10px}
+
+/* Al azar */
+.spin{margin-top:6px}
+.slot{
+  height:300px;border-radius:22px;margin:4px 0 14px;padding:24px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;
+  background:#fff;border:1px solid var(--line);box-shadow:0 18px 40px -22px rgba(120,30,70,.55);
+  transition:background .12s, box-shadow .3s;position:relative;overflow:hidden;
+}
+.slot::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0,rgba(255,255,255,.7),transparent 60%);pointer-events:none}
+.slot-em{font-size:70px;line-height:1}
+.slot b{font-family:var(--serif);font-size:27px;line-height:1.1}
+.slot small{color:var(--muted);font-size:14px;line-height:1.4}
+.slot.tick .slot-em{animation:tick .12s ease}
+@keyframes tick{from{transform:translateY(-10px) scale(.9);opacity:.4}}
+.slot.rolling{box-shadow:0 0 0 3px rgba(224,70,111,.25),0 18px 40px -22px rgba(120,30,70,.55)}
+.slot.win{box-shadow:0 0 0 3px var(--rose),0 24px 50px -22px rgba(194,47,88,.8);background:linear-gradient(160deg,#fff,var(--rose-l))}
+.slot.win .slot-em{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 
 /* Lista */
 .search{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:0 16px 0 42px;font:inherit;font-size:15px;color:var(--plum);outline:none;margin:4px 0 12px;

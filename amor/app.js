@@ -264,13 +264,15 @@ function renderChips(){
 $$(".tab").forEach(t => t.addEventListener("click", () => {
   state.mode = t.dataset.mode;
   $$(".tab").forEach(x => x.classList.toggle("on", x === t));
-  renderView();
+  renderView(); updatePlaceNext();
+  if(state.mode === "spin") say("¿y si decide el destino, " + apodo() + "? 🎲");
 }));
 
 function renderView(){
   $("#swipeView").hidden = state.mode !== "swipe";
   $("#listView").hidden = state.mode !== "list";
-  if(state.mode === "swipe") renderDeck(); else drawList();
+  $("#spinView").hidden = state.mode !== "spin";
+  if(state.mode === "swipe") renderDeck(); else if(state.mode === "list") drawList(); else renderSpin();
 }
 
 /* ----- Deslizar ----- */
@@ -348,7 +350,7 @@ function decide(like){
     if(!state.faves.some(f => keyOf(f) === keyOf(p))) state.faves.push(p);
     renderFaves();
   } else say(rnd(["siguiente 👉", "ese no, anotado 📝", "uy, exigente 😼"]));
-  setTimeout(() => { renderDeck(); if(like) showMatch(p); }, 260);
+  setTimeout(() => { renderDeck(); if(like){ matchPlace = p; showMatch(p); } }, 260);
 }
 $("#swYes").addEventListener("click", () => decide(true));
 $("#swNo").addEventListener("click", () => decide(false));
@@ -357,16 +359,60 @@ $("#swUndo").addEventListener("click", () => {
   state.seen = state.seen.filter(x => x !== k); renderDeck(); say("volvimos 🔙");
 });
 
-function showMatch(p){
+function showMatch(p, kicker){
   const m = CATEGORIAS[p.k];
+  $("#matchKicker").textContent = kicker || "¡Match!";
   $("#matchEm").textContent = m.e;
   $("#matchName").textContent = p.n;
   $("#matchInfo").textContent = p.tipo + " · " + limpia(p.dir) + (p.precio ? " · " + p.precio : "");
   $("#match").hidden = false;
-  say("¡match! 😻", "😻");
+  say(kicker ? "el destino habló 🔮" : "¡match! 😻", "😻");
 }
-$("#matchGo").addEventListener("click", () => { $("#match").hidden = true; pick(state.faves[state.faves.length - 1]); toDate(); });
+let matchPlace = null;
+$("#matchGo").addEventListener("click", () => { $("#match").hidden = true; pick(matchPlace); toDate(); });
 $("#matchMore").addEventListener("click", () => { $("#match").hidden = true; say("seguimos mirando 👀"); });
+
+/* ----- Al azar: ruleta ----- */
+let spinning = false;
+function renderSpin(){
+  const n = filtered().length;
+  $("#spinHelp").textContent = n ? "La ruleta elige entre " + n + (n === 1 ? " lugar" : " lugares") + " según los filtros de arriba." : "No hay lugares con estos filtros.";
+  $("#spinBtn").disabled = !n || spinning;
+}
+function showSlot(p, final){
+  const slot = $("#slot");
+  $("#slotEm").textContent = CATEGORIAS[p.k].e;
+  $("#slotName").textContent = p.n;
+  $("#slotInfo").textContent = final ? p.tipo + " · " + limpia(p.dir) + (p.precio ? " · " + p.precio : "") : p.tipo;
+  slot.style.background = final ? "" : TINTS[p.k];
+  slot.classList.remove("tick"); void slot.offsetWidth; slot.classList.add("tick");
+}
+function spin(){
+  const list = filtered();
+  if(!list.length || spinning) return;
+  spinning = true; renderSpin();
+  $("#slot").classList.remove("win"); $("#slot").classList.add("rolling");
+  say(rnd(["girando… 🎲", "que decida el destino 🔮", "cruza los dedos, " + apodo() + " 🤞"]));
+  const final = list.length > 1 && state.place ? rnd(list.filter(p => keyOf(p) !== keyOf(state.place))) : rnd(list);
+  let i = 0; const steps = 22;
+  const tick = () => {
+    if(i < steps){
+      showSlot(list.length > 1 ? rnd(list) : final, false);
+      i++;
+      setTimeout(tick, 45 + Math.pow(i / steps, 3) * 320);   // va frenando
+    } else {
+      showSlot(final, true);
+      $("#slot").classList.remove("rolling"); $("#slot").classList.add("win");
+      spinning = false; renderSpin();
+      confetti(24);
+      matchPlace = final;
+      setTimeout(() => showMatch(final, "🎲 El destino eligió"), 650);
+    }
+  };
+  tick();
+}
+$("#spinBtn").addEventListener("click", spin);
+$("#slot").addEventListener("click", spin);
 
 /* ----- Lista ----- */
 const searchEl = $("#search");
@@ -438,7 +484,7 @@ function pick(p){ state.place = { ...p }; renderFaves(); updatePlaceNext(); }
 function updatePlaceNext(){
   const b = $("#placeNext");
   b.disabled = !state.place;
-  b.textContent = state.place ? "Vamos a " + state.place.n + " →" : (state.mode === "swipe" ? "Desliza y elige un lugar" : "Elige un lugar");
+  b.textContent = state.place ? "Vamos a " + state.place.n + " →" : ({ swipe:"Desliza y elige un lugar", spin:"Gira la ruleta 🎲" }[state.mode] || "Elige un lugar");
 }
 $("#placeNext").addEventListener("click", toDate);
 
