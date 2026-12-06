@@ -2,13 +2,16 @@
 
 Página para invitar a salir a Renata: el botón "No" se escapa, la tarjeta se rompe, y después ella elige ciudad (Concepción, Curicó o Molina), tipo de comida, lugar, día y hora. Al final te manda la confirmación por WhatsApp.
 
+Trae **61 locales reales** (32 en Concepción y San Pedro de la Paz, 21 en Curicó y 9 en Molina) con dirección, horario, precio, Instagram y por qué sirven para una cita. Ella puede filtrar por precio, buscar por nombre o calle, ver todos los lugares de la ciudad o apretar "🎲 Sorpréndeme".
+
 ## Estructura
 
 ```
 codigo/
 ├── index.html            → la página
 ├── css/estilos.css       → colores y diseño
-├── js/configuracion.js   → tu número, nombres y lugares (edita aquí)
+├── js/configuracion.js   → tu número, ciudades y categorías (edita aquí)
+├── js/locales.js         → los 61 locales
 └── js/app.js             → la lógica (no hace falta tocarlo)
 ```
 
@@ -40,10 +43,14 @@ https://TU-USUARIO.github.io/codigo/?para=Renata
 
 ## 3. Personalizar lugares
 
-Los lugares están en `CIUDADES`, dentro de `js/configuracion.js`. Cada uno tiene:
+Los lugares están en `js/locales.js`. Cada uno es una línea así:
 
 ```js
-{n:"Nombre", z:"Dirección o zona", d:"Descripción corta"}
+{c:"curico", k:"sushi", n:"La Japo", tipo:"Japonés: ramen y takoyaki", dir:"Yungay 571, local 4", comuna:"Curicó", horario:"Abre desde las 12:00", precio:"$$", ideal:"Ramen en pareja", ig:"https://www.instagram.com/lajapo_cco/"},
 ```
 
-Puedes agregar, borrar o cambiar los que quieras. Si a ella se le ocurre otro lugar, puede escribirlo en el buscador y elegirlo igual.
+- `c`: ciudad (`concepcion`, `curico` o `molina`)
+- `k`: categoría (`sushi`, `pizza`, `burger`, `cafe`, `bar` o `mundo`; están en `js/configuracion.js`)
+- `precio`: `$` hasta 8 mil · `$$` 8 a 15 mil · `$$$` 15 a 25 mil · `$$$$` más de 25 mil (por persona)
+
+Puedes agregar, borrar o cambiar los que quieras. Los horarios cambian seguido: revísalos en el Instagram del local antes de la cita. Si a ella se le ocurre otro lugar, puede escribirlo en el buscador y elegirlo igual.

@@ -7,7 +7,7 @@ const NAME = (params.get("para") || CONFIG.nombre).trim().slice(0,30) || "Renata
 document.querySelectorAll(".name").forEach(el => el.textContent = NAME);
 document.title = "Una pregunta para " + NAME;
 
-const state = { city:null, cat:null, place:null, date:null, time:"20:00" };
+const state = { city:null, cat:null, precio:null, place:null, date:null, time:"20:00" };
 
 /* ---------- Gato ---------- */
 const bubble = $("#bubble"), catBtn = $("#catBtn");
@@ -167,92 +167,166 @@ yesBtn.addEventListener("click", ()=>{
 /* ==================================================================
    PASO 2 — ciudad, comida y lugar
    ================================================================== */
+const ALL = "todos";
+const enCiudad = key => LOCALES.filter(l => l.c === key);
 const citiesEl = $("#cities");
-const cityCat = { concepcion:"Conce tiene de todo 🌊", curico:"Curicó, capital de la buena mesa 🍇", molina:"Molina, tranquilito y rico 🍷" };
 Object.entries(CIUDADES).forEach(([key, c])=>{
+  const n = enCiudad(key).length;
   const b = document.createElement("button");
   b.className = "city";
-  b.innerHTML = `<span class="em"></span><span><b></b><small></small></span>`;
+  b.innerHTML = `<span class="em"></span><span class="txt"><b></b><small></small></span><span class="count"></span>`;
   b.querySelector(".em").textContent = c.e;
   b.querySelector("b").textContent = c.nombre;
   b.querySelector("small").textContent = c.sub;
-  b.addEventListener("mouseenter", ()=> say(cityCat[key] || "buena elección 😼"));
+  b.querySelector(".count").textContent = n + " lugares";
+  b.addEventListener("mouseenter", ()=> say(c.gato || "buena elección 😼"));
   b.addEventListener("click", ()=>{ state.city = key; state.cat = null; state.place = null; renderFoods(); go("s-food"); });
   citiesEl.appendChild(b);
 });
 
 function renderFoods(){
-  const c = CIUDADES[state.city];
-  $("#foodSub").textContent = "En " + c.nombre + ". Tú eliges, yo me encargo del resto.";
+  const c = CIUDADES[state.city], here = enCiudad(state.city);
+  $("#foodSub").textContent = "En " + c.nombre + " hay " + here.length + " lugares. Tú eliges, yo me encargo del resto.";
   const box = $("#foods"); box.innerHTML = "";
-  Object.entries(c.lugares).forEach(([k, list])=>{
-    const meta = CATEGORIAS[k]; if(!meta || !list.length) return;
+  Object.entries(CATEGORIAS).forEach(([k, meta])=>{
+    const n = here.filter(l => l.k === k).length;
+    if(!n) return;
     const b = document.createElement("button");
     b.className = "food";
     b.innerHTML = `<span class="em"></span><span class="t"></span><small></small>`;
     b.querySelector(".em").textContent = meta.e;
     b.querySelector(".t").textContent = meta.n;
-    b.querySelector("small").textContent = list.length + (list.length === 1 ? " lugar" : " lugares");
+    b.querySelector("small").textContent = n + (n === 1 ? " lugar" : " lugares");
     b.addEventListener("mouseenter", ()=> say(meta.cat, "😺"));
-    b.addEventListener("click", ()=>{ state.cat = k; state.place = null; renderPlaces(); go("s-place"); say(meta.cat, "😺"); });
+    b.addEventListener("click", ()=> openCat(k));
     box.appendChild(b);
   });
+  $("#allBtn").textContent = "📋 Ver los " + here.length + " lugares";
 }
+function openCat(k, pick){
+  state.cat = k; state.place = pick || null; state.precio = null;
+  renderPlaces(); go("s-place");
+  const meta = catMeta(k);
+  if(pick){ say("el destino eligió " + pick.n + " 🎲", "😻"); setTimeout(()=> scrollToSel(), 450); }
+  else say(meta.cat, "😺");
+}
+$("#allBtn").addEventListener("click", ()=> openCat(ALL));
+$("#luckyBtn").addEventListener("click", ()=>{
+  const here = enCiudad(state.city);
+  const p = here[Math.floor(Math.random()*here.length)];
+  openCat(p.k, p);
+});
 
+function catMeta(k){
+  return k === ALL ? { e:"📋", n:"Todos los lugares", cat:"hay para todos los gustos 😼" } : CATEGORIAS[k];
+}
+function limpia(dir){ return (dir || "").replace(/\s*\([^)]*\)/g, "").trim(); }
 function mapsUrl(p){
-  const q = `${p.n}, ${p.z}, ${CIUDADES[state.city].nombre}, Chile`;
+  const q = p.custom ? `${p.n}, ${CIUDADES[state.city].nombre}, Chile`
+                     : `${p.n}, ${limpia(p.dir)}, ${p.comuna || CIUDADES[state.city].nombre}, Chile`;
   return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 }
+const sinHorario = h => !h || /por confirmar|^confirmar/i.test(h) && !/\d/.test(h);
 
 const searchEl = $("#search"), placesEl = $("#places"), placeNext = $("#placeNext");
-function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+function norm(s){ return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 
 function renderPlaces(){
-  const c = CIUDADES[state.city], meta = CATEGORIAS[state.cat];
+  const c = CIUDADES[state.city], meta = catMeta(state.cat);
   $("#chipEm").textContent = meta.e;
   $("#chipName").textContent = meta.n;
   $("#chipSub").textContent = c.nombre + " · elige uno o busca tu favorito";
   searchEl.value = "";
+  renderFilters();
   drawPlaces();
+}
+
+function baseList(){
+  const here = enCiudad(state.city);
+  return state.cat === ALL ? here : here.filter(l => l.k === state.cat);
+}
+function renderFilters(){
+  const box = $("#filters"); box.innerHTML = "";
+  const precios = [...new Set(baseList().map(l => l.precio))].sort((a,b)=> a.length - b.length);
+  if(precios.length < 2) return;
+  [null, ...precios].forEach(pr => {
+    const b = document.createElement("button");
+    b.className = "fchip" + (state.precio === pr ? " on" : "");
+    b.textContent = pr || "Todos";
+    if(pr) b.title = PRECIOS[pr] + " por persona";
+    b.setAttribute("aria-pressed", state.precio === pr);
+    b.addEventListener("click", ()=>{
+      state.precio = pr; renderFilters(); drawPlaces();
+      if(pr === "$") say("salida económica, me gusta 😺");
+      if(pr === "$$$" || pr === "$$$$") say("uy, vamos con todo 💸", "😻");
+    });
+    box.appendChild(b);
+  });
 }
 
 function drawPlaces(){
   const c = CIUDADES[state.city];
   const q = norm(searchEl.value.trim());
-  let list = c.lugares[state.cat].map(p => ({...p}));
-  if(q){
-    // busca en toda la ciudad, no solo en la categoría
-    const all = [];
-    Object.values(c.lugares).forEach(arr => arr.forEach(p => { if(!all.some(a => a.n === p.n)) all.push(p); }));
-    list = all.filter(p => norm(p.n + " " + p.z + " " + p.d).includes(q));
-  }
+  // con búsqueda, busca en toda la ciudad; sin búsqueda, solo en la categoría
+  let list = q ? enCiudad(state.city).filter(p => norm([p.n, p.tipo, p.dir, p.comuna, p.ideal].join(" ")).includes(q))
+               : baseList();
+  if(state.precio && !q) list = list.filter(p => p.precio === state.precio);
+  $("#placesLabel").textContent = q ? "Resultados en " + c.nombre : (list.length + (list.length === 1 ? " lugar" : " lugares"));
   placesEl.innerHTML = "";
   list.forEach(p => placesEl.appendChild(placeItem(p)));
   if(q && !list.some(p => norm(p.n) === q)){
-    const custom = { n: searchEl.value.trim(), z: c.nombre, d: "Tu propuesta — me parece perfecto", custom:true };
-    placesEl.appendChild(placeItem(custom));
+    placesEl.appendChild(placeItem({ n: searchEl.value.trim(), comuna: c.nombre, ideal: "Tu propuesta — me parece perfecto", custom:true }));
   }
   if(!placesEl.children.length) placesEl.innerHTML = `<p class="empty">No encontré nada, escribe el nombre del lugar.</p>`;
   placeNext.disabled = !state.place;
 }
 
+function isSel(p){ return state.place && state.place.n === p.n && state.place.c === p.c && !!state.place.custom === !!p.custom; }
+
 function placeItem(p){
   const el = document.createElement("div");
-  el.className = "place" + (p.custom ? " custom" : "") + (state.place && state.place.n === p.n ? " sel" : "");
+  el.className = "place" + (p.custom ? " custom" : "") + (isSel(p) ? " sel" : "");
   el.setAttribute("role", "button"); el.tabIndex = 0;
-  el.innerHTML = `<b></b><div class="meta"><span class="pin">📍</span> <span class="z"></span> · <span class="d"></span></div>`;
-  el.querySelector("b").textContent = p.custom ? "➕ Ir a «" + p.n + "»" : p.n;
-  el.querySelector(".z").textContent = p.z;
-  el.querySelector(".d").textContent = p.d;
+  const em = p.custom ? "✨" : CATEGORIAS[p.k].e;
+  el.innerHTML = `
+    <span class="pem" aria-hidden="true"></span>
+    <div class="pbody">
+      <div class="ptop"><b></b><span class="price"></span></div>
+      <div class="tipo"></div>
+      <div class="info"></div>
+      <div class="ideal"></div>
+      <div class="links"></div>
+    </div>
+    <span class="check" aria-hidden="true">✓</span>`;
+  el.querySelector(".pem").textContent = em;
+  el.querySelector("b").textContent = p.custom ? "Ir a «" + p.n + "»" : p.n;
+  const price = el.querySelector(".price");
+  if(p.precio){ price.textContent = p.precio; price.title = PRECIOS[p.precio] + " por persona"; } else price.remove();
+  const tipo = el.querySelector(".tipo");
+  if(p.tipo) tipo.textContent = p.tipo; else tipo.remove();
+  const info = el.querySelector(".info");
   if(!p.custom){
-    const a = document.createElement("a");
-    a.className = "map"; a.href = mapsUrl(p); a.target = "_blank"; a.rel = "noopener";
-    a.textContent = "Ver en el mapa ↗";
-    a.addEventListener("click", e => e.stopPropagation());
-    el.appendChild(a);
-  }
+    const where = document.createElement("span"); where.textContent = "📍 " + limpia(p.dir) + (p.comuna && p.comuna !== CIUDADES[state.city].nombre ? " · " + p.comuna : "");
+    const when = document.createElement("span"); when.className = "when" + (sinHorario(p.horario) ? " tbc" : "");
+    when.textContent = "🕒 " + (sinHorario(p.horario) ? "Horario por confirmar" : p.horario);
+    info.append(where, when);
+  } else info.remove();
+  const ideal = el.querySelector(".ideal");
+  if(p.ideal) ideal.textContent = (p.custom ? "" : "💡 ") + p.ideal; else ideal.remove();
+  const links = el.querySelector(".links");
+  if(!p.custom){
+    const add = (href, label)=>{
+      const a = document.createElement("a");
+      a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = label;
+      a.addEventListener("click", e => e.stopPropagation());
+      links.appendChild(a);
+    };
+    add(mapsUrl(p), "Mapa ↗");
+    if(p.ig) add(p.ig, "Instagram ↗");
+  } else links.remove();
+
   const pick = ()=>{
-    state.place = { n:p.n, z:p.z, custom:!!p.custom };
+    state.place = {...p};
     placesEl.querySelectorAll(".place").forEach(x => x.classList.remove("sel"));
     el.classList.add("sel");
     placeNext.disabled = false;
@@ -262,8 +336,32 @@ function placeItem(p){
   el.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(); } });
   return el;
 }
+function scrollToSel(){
+  const s = placesEl.querySelector(".place.sel");
+  if(s) s.scrollIntoView({ behavior:"smooth", block:"center" });
+}
 searchEl.addEventListener("input", drawPlaces);
-placeNext.addEventListener("click", ()=>{ renderCal(); go("s-date"); say("yo diría viernes 🐟", "😺"); });
+$("#luckyPlace").addEventListener("click", ()=>{
+  let list = baseList();
+  if(state.precio) list = list.filter(p => p.precio === state.precio);
+  if(!list.length) return;
+  const others = list.length > 1 && state.place ? list.filter(p => !isSel(p)) : list;
+  state.place = {...others[Math.floor(Math.random()*others.length)]};
+  searchEl.value = ""; drawPlaces(); scrollToSel();
+  say("el destino eligió " + state.place.n + " 🎲", "😻");
+});
+placeNext.addEventListener("click", ()=>{ renderCal(); renderHorario(); go("s-date"); say("yo diría viernes 🐟", "😺"); });
+
+function renderHorario(){
+  const box = $("#horarioBox"), p = state.place;
+  box.innerHTML = "";
+  if(p.custom){ box.style.display = "none"; return; }
+  box.style.display = "";
+  const t = document.createElement("span"); t.textContent = "🕒 Horario de " + p.n;
+  const h = document.createElement("b");
+  h.textContent = sinHorario(p.horario) ? "Por confirmar (te lo averiguo yo)" : p.horario;
+  box.append(t, h);
+}
 
 /* ==================================================================
    PASO 3 — calendario y hora
@@ -333,15 +431,24 @@ $("#dateNext").addEventListener("click", ()=>{ renderSummary("#summary"); go("s-
 /* ==================================================================
    PASO 4 — confirmar
    ================================================================== */
+function placeMeta(){
+  const p = state.place;
+  return p.custom ? (state.cat === ALL ? { e:"✨", n:"Sorpresa" } : catMeta(state.cat)) : CATEGORIAS[p.k];
+}
+function placeWhere(){
+  const p = state.place, c = CIUDADES[state.city];
+  return p.custom ? c.nombre : limpia(p.dir) + ", " + (p.comuna || c.nombre);
+}
 function renderSummary(sel){
-  const c = CIUDADES[state.city], meta = CATEGORIAS[state.cat];
+  const meta = placeMeta(), p = state.place;
   const rows = [
-    ["Ciudad", c.nombre],
-    ["Comida", meta.e + " " + meta.n],
-    ["Lugar",  state.place.n],
+    ["Lugar",  p.n],
+    ["Dónde",  placeWhere()],
+    ["Comida", meta.e + " " + (p.tipo || meta.n)],
     ["Fecha",  fechaLarga(state.date)],
     ["Hora",   state.time + " h"],
   ];
+  if(p.precio) rows.push(["Precio", p.precio + " · " + PRECIOS[p.precio]]);
   const box = $(sel); box.innerHTML = "";
   rows.forEach(([k, v])=>{
     const r = document.createElement("div"); r.className = "row";
@@ -357,21 +464,21 @@ function gcalUrl(){
   const start = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(h)}${pad(m)}00`;
   const endDate = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h + 2, m);
   const end = `${endDate.getFullYear()}${pad(endDate.getMonth()+1)}${pad(endDate.getDate())}T${pad(endDate.getHours())}${pad(endDate.getMinutes())}00`;
-  const c = CIUDADES[state.city];
   const u = new URL("https://calendar.google.com/calendar/render");
   u.searchParams.set("action", "TEMPLATE");
   u.searchParams.set("text", "💘 Cita" + (CONFIG.tuNombre ? " con " + CONFIG.tuNombre : "") + " — " + state.place.n);
   u.searchParams.set("dates", start + "/" + end);
   u.searchParams.set("ctz", "America/Santiago");
-  u.searchParams.set("location", state.place.n + ", " + state.place.z + ", " + c.nombre + ", Chile");
+  u.searchParams.set("location", state.place.n + ", " + placeWhere() + ", Chile");
   u.searchParams.set("details", "Dijiste que sí 😼");
   return u.toString();
 }
 function waUrl(){
-  const c = CIUDADES[state.city], meta = CATEGORIAS[state.cat];
+  const meta = placeMeta();
   const msg = $("#msg").value.trim();
   let t = `¡Sí! 💘 Acepto la cita.\n\n` +
-          `${meta.e} ${meta.n} en *${state.place.n}* (${c.nombre})\n` +
+          `${meta.e} *${state.place.n}*\n` +
+          `📍 ${placeWhere()}\n` +
           `📅 ${fechaLarga(state.date)}\n` +
           `🕗 ${state.time} h`;
   if(msg) t += `\n\n💬 ${msg}`;
