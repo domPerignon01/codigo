@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Una carta para ti 💌</title>
+<meta name="description" content="Ábrela cuando tengas un ratito." />
+<meta property="og:title" content="Tienes una carta 💌" />
+<meta property="og:description" content="Ábrela cuando tengas un ratito." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#ffd9e0" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="estilos.css" />
+</head>
+<body>
+
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="hearts" id="floaters" aria-hidden="true"></div>
+
+<header class="top" id="top">
+  <div class="progress"><span id="progressFill"></span><b id="progressHeart">💗</b></div>
+</header>
+
+<main class="stage">
+
+  <!-- 0 · SOBRE -->
+  <section class="screen active" id="s-sobre">
+    <p class="kicker">Correo especial</p>
+    <h1 class="title">Tienes una carta</h1>
+    <p class="lead">Para: <span class="apodo-fijo">mi cochita pochita chokita</span></p>
+    <button class="envelope" id="envelope" aria-label="Abrir la carta">
+      <span class="env-back"></span>
+      <span class="env-letter"><span>💌</span></span>
+      <span class="env-front"></span>
+      <span class="env-flap"></span>
+      <span class="env-seal">❤</span>
+    </button>
+    <p class="hint-tap">Tócala para abrirla</p>
+  </section>
+
+  <!-- 1 · PREGUNTA -->
+  <section class="screen" id="s-pregunta">
+    <article class="card letter">
+      <div class="tear" id="tear"></div>
+      <p class="kicker">Una pregunta importante</p>
+      <h1 class="title big">¿Quieres salir conmigo,<br><span class="rot" id="rotApodo">amor</span>?</h1>
+      <p class="lead" id="askSub">Tengo un plan. Solo falta tu sí.</p>
+      <div class="actions">
+        <button class="btn primary" id="yesBtn">Sí, obvio 💘</button>
+        <button class="btn soft" id="noBtn">No</button>
+      </div>
+      <a class="btn primary wide call" id="callBtn" href="#">📞 Ok, dímelo a la cara</a>
+    </article>
+  </section>
+
+  <!-- 2 · CIUDAD -->
+  <section class="screen" id="s-ciudad">
+    <p class="kicker">Paso 1 de 4</p>
+    <h2 class="title">¿Dónde nos vemos, <span class="apodo">amor</span>?</h2>
+    <p class="lead">Elige la ciudad y yo me encargo del resto.</p>
+    <div class="cities" id="cities"></div>
+  </section>
+
+  <!-- 3 · LUGAR -->
+  <section class="screen" id="s-lugar">
+    <p class="kicker">Paso 2 de 4</p>
+    <h2 class="title">¿A dónde vamos?</h2>
+    <div class="explorer card">
+      <div class="ex-head">
+        <button class="city-pill" id="cityPill" data-go="s-ciudad"></button>
+        <div class="tabs" role="tablist">
+          <button class="tab on" data-mode="swipe" role="tab">💘 Desliza</button>
+          <button class="tab" data-mode="list" role="tab">📋 Lista</button>
+        </div>
+      </div>
+      <div class="chips" id="catChips"></div>
+      <div class="chips small" id="priceChips"></div>
+
+      <!-- modo deslizar -->
+      <div class="swipe" id="swipeView">
+        <div class="deck" id="deck"></div>
+        <div class="deck-actions">
+          <button class="round no" id="swNo" aria-label="Paso">✕</button>
+          <button class="round info" id="swUndo" aria-label="Volver al anterior">↺</button>
+          <button class="round yes" id="swYes" aria-label="Me tinca">♥</button>
+        </div>
+        <p class="deck-help">Desliza a la derecha si te tinca, a la izquierda si no.</p>
+      </div>
+
+      <!-- modo lista -->
+      <div class="listv" id="listView" hidden>
+        <input class="search" id="search" type="search" placeholder="Busca por nombre, comida o calle…" autocomplete="off" />
+        <div class="places" id="places"></div>
+      </div>
+
+      <div class="faves" id="faves" hidden>
+        <p class="mini">Te tincan</p>
+        <div class="fave-row" id="faveRow"></div>
+      </div>
+    </div>
+    <div class="dock">
+      <button class="btn primary wide" id="placeNext" disabled>Elige un lugar</button>
+    </div>
+  </section>
+
+  <!-- 4 · CUÁNDO -->
+  <section class="screen" id="s-cuando">
+    <p class="kicker">Paso 3 de 4</p>
+    <h2 class="title">¿Cuándo, <span class="apodo">amor</span>?</h2>
+    <div class="card pad">
+      <p class="mini">El día</p>
+      <div class="days" id="days"></div>
+      <label class="other-day">o elige otra fecha <input type="date" id="otherDate" /></label>
+      <p class="mini mt">El momento</p>
+      <div class="moments" id="moments"></div>
+      <div class="time-fine">
+        <span>Hora exacta</span>
+        <select id="hh" aria-label="Hora"></select><b>:</b><select id="mm" aria-label="Minutos"></select>
+      </div>
+      <div class="horario" id="horarioBox"></div>
+    </div>
+    <div class="dock">
+      <button class="btn primary wide" id="dateNext" disabled>Elige un día</button>
+      <button class="back" data-go="s-lugar">← cambiar lugar</button>
+    </div>
+  </section>
+
+  <!-- 5 · EXTRAS -->
+  <section class="screen" id="s-extras">
+    <p class="kicker">Paso 4 de 4</p>
+    <h2 class="title">Los detalles</h2>
+    <div class="card pad">
+      <p class="mini">¿Qué más le ponemos a la cita?</p>
+      <div class="extras" id="extras"></div>
+      <p class="mini mt">¿Cómo vamos vestidos?</p>
+      <div class="seg" id="vestimenta"></div>
+      <p class="mini mt">¿Cuánta hambre vas a llevar?</p>
+      <div class="hunger">
+        <span class="hunger-emoji" id="hungerEmoji">😋</span>
+        <input type="range" id="hunger" min="0" max="4" value="1" aria-label="Nivel de hambre" />
+        <span class="hunger-text" id="hungerText">Con hambre</span>
+      </div>
+      <p class="mini mt">¿Algo que quieras decirme?</p>
+      <textarea id="msg" placeholder="Ej: quiero postre sí o sí 🍰"></textarea>
+    </div>
+    <div class="dock">
+      <button class="btn primary wide" id="confirmBtn">Confirmar la cita 💘</button>
+      <button class="back" data-go="s-cuando">← volver</button>
+    </div>
+  </section>
+
+  <!-- 6 · PASE -->
+  <section class="screen" id="s-pase">
+    <p class="kicker">¡Es una cita!</p>
+    <h2 class="title">Te espero, <span class="apodo">Renatita</span></h2>
+    <div class="ticket" id="ticket">
+      <div class="t-top">
+        <span class="t-brand">PASE PARA 2</span>
+        <span class="t-no" id="ticketNo">Nº 0001</span>
+      </div>
+      <div class="t-place">
+        <span class="t-em" id="tEm">🍣</span>
+        <div><b id="tPlace">—</b><small id="tWhere">—</small></div>
+      </div>
+      <div class="t-grid" id="tGrid"></div>
+      <div class="t-cut"></div>
+      <div class="t-bottom">
+        <div><small>Válido para</small><b class="nombre">Renata</b></div>
+        <div class="t-heart">❤</div>
+        <div class="right"><small>Invita</small><b id="tFrom">tu pololo</b></div>
+      </div>
+    </div>
+    <div class="stack">
+      <a class="btn primary wide" id="waBtn" href="#" target="_blank" rel="noopener">💬 Mandarme la confirmación</a>
+      <div class="two">
+        <a class="btn soft" id="gcalBtn" href="#" target="_blank" rel="noopener">📅 Calendario</a>
+        <a class="btn soft" id="mapBtn" href="#" target="_blank" rel="noopener">📍 Mapa</a>
+      </div>
+    </div>
+    <button class="back" data-go="s-extras">← cambiar algo</button>
+  </section>
+</main>
+
+<div class="buddy">
+  <button id="buddyBtn" aria-label="Gato">😼</button>
+  <div class="bubble" id="bubble"></div>
+</div>
+
+<div class="match" id="match" hidden>
+  <div class="match-card">
+    <p class="kicker">¡Match!</p>
+    <div class="match-em" id="matchEm">🍣</div>
+    <h3 id="matchName">—</h3>
+    <p id="matchInfo"></p>
+    <button class="btn primary wide" id="matchGo">Sí, vamos ahí 💘</button>
+    <button class="btn soft wide" id="matchMore">Seguir mirando</button>
+  </div>
+</div>
+
+<div class="confetti" id="confetti"></div>
+
+<script src="config.js"></script>
+<script src="../js/locales.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

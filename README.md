@@ -54,3 +54,19 @@ Los lugares están en `js/locales.js`. Cada uno es una línea así:
 - `precio`: `$` hasta 8 mil · `$$` 8 a 15 mil · `$$$` 15 a 25 mil · `$$$$` más de 25 mil (por persona)
 
 Puedes agregar, borrar o cambiar los que quieras. Los horarios cambian seguido: revísalos en el Instagram del local antes de la cita. Si a ella se le ocurre otro lugar, puede escribirlo en el buscador y elegirlo igual.
+
+## Versión 2: `amor/`
+
+Hay una segunda página, más completa, en la carpeta `amor/`:
+
+```
+https://TU-USUARIO.github.io/codigo/amor/?para=Renata
+```
+
+- Empieza con una carta que ella abre, y la pregunta va cambiando entre sus apodos.
+- Para elegir el lugar puede **deslizar** tarjetas (derecha = me tinca, izquierda = paso) o ver la **lista** con filtros y búsqueda. Los que le tincan quedan guardados.
+- Elige el día en una tira de fechas y el momento (almuerzo, once, cena o bajón).
+- Agrega detalles: extras (que la pases a buscar, heladito, paseo, peli, fotos, sorpresa), cómo van vestidos y cuánta hambre lleva.
+- Al final recibe un **pase para 2** con todo el plan y te lo manda por WhatsApp.
+
+Los apodos, tu número y las opciones están en `amor/config.js`. Usa los mismos lugares de `js/locales.js`.
